@@ -1,25 +1,61 @@
 ---
 permalink: /404.html
-layout: default
 ---
+<!DOCTYPE html>
+<html lang="en">
 
-<style type="text/css" media="screen">
-  .container {
-    margin: 10px auto;
-    max-width: 600px;
-    text-align: center;
-  }
-  h1 {
-    margin: 30px 0;
-    font-size: 4em;
-    line-height: 1;
-    letter-spacing: -1px;
-  }
-</style>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | {{ site.title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/favicon-light.svg' | prepend: site.baseurl }}" id="theme-favicon">
+  <script>
+    // Same theme choice as the home page (see _layouts/home.html).
+    (function() {
+      var saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+      var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (isDark) {
+        document.getElementById('theme-favicon').href = '{{ "/assets/img/favicon-dark.svg" | prepend: site.baseurl }}';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | prepend: site.baseurl }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap' rel='stylesheet'>
+  <style>
+    /* The home page's timeline line has nothing to connect here. */
+    body::before { display: none; }
 
-<div class="container">
-  <h1>404</h1>
+    .not-found {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    .not-found h1 {
+      margin: 0;
+      font-size: 4em;
+      line-height: 1;
+      color: var(--theme3-dark);
+    }
+    .not-found p { margin: 1rem 0 1.5rem; }
+    .not-found a { text-decoration: none; }
+  </style>
+</head>
 
-  <p><strong>Page not found :(</strong></p>
-  <p>The requested page could not be found.</p>
-</div>
+<body>
+  <main class="not-found">
+    <h1>404</h1>
+    <p>This page could not be found.</p>
+    <a class="print-btn" href="{{ '/' | prepend: site.baseurl }}">Back to the home page</a>
+  </main>
+</body>
+</html>
