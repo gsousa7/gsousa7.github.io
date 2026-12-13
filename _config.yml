@@ -22,6 +22,7 @@ exclude:
 - _posts/
 - resources/
 - vendor/
+- CLAUDE.md
 
 plugins:
 - jekyll-feed
