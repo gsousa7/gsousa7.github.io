@@ -1,69 +1,59 @@
 subject: Skills
 listing-order: 3
-icon: "/assets/img/screwdriver-wrench.svg"
 contents:
-  - title: Cloud, Virtualization & Infrastructure
+  - title: Cloud & Virtualization
     description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg 'Microsoft Azure')
-      ![devicon](https://raw.githubusercontent.com/devicons/devicon/develop/icons/proxmox/proxmox-original-wordmark.svg 'Proxmox')
-      <img class='devicon-aws-light' src='https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg' alt='devicon' title='Amazon Web Services'>
-      <img class='devicon-aws-dark' src='https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' alt='devicon' title='Amazon Web Services'>
-     "
-  - title: Containerization & Orchestration
+      ![devicon](/assets/img/skills/azure-original.svg 'Microsoft Azure')
+      <img class='devicon-aws-light' src='/assets/img/skills/amazonwebservices-original-wordmark.svg' alt='devicon' title='Amazon Web Services'>
+      <img class='devicon-aws-dark' src='/assets/img/skills/amazonwebservices-plain-wordmark.svg' alt='devicon' title='Amazon Web Services'>
+      ![devicon](/assets/img/skills/proxmox-original-wordmark.svg 'Proxmox')
+    "
+  - title: Automation & Secrets
     description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-plain.svg 'Docker')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-original.svg 'Kubernetes')
-      ![devicon](https://raw.githubusercontent.com/cncf/artwork/main/projects/helm/icon/color/helm-icon-color.svg 'Helm')
+      ![devicon](/assets/img/skills/terraform-original.svg 'Terraform')
+      ![devicon](/assets/img/skills/ansible-original.svg 'Ansible')
+      ![devicon](/assets/img/skills/vault-original.svg 'HashiCorp Vault')
+      ![devicon](/assets/img/skills/bash-plain.svg 'Bash')
+      ![devicon](/assets/img/skills/python-original.svg 'Python')
+    "
+  - title: Containers & Orchestration
+    description: "
+      ![devicon](/assets/img/skills/docker-plain.svg 'Docker')
+      ![devicon](/assets/img/skills/kubernetes-original.svg 'Kubernetes')
+      ![devicon](/assets/img/skills/helm-icon-color.svg 'Helm')
       ![devicon](/assets/img/kustomize.png 'Kustomize')
       ![devicon](/assets/img/istio-icon-color.svg 'Istio')
     "
-  - title: Automation
+  - title: Version Control & CI/CD
     description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ansible/ansible-original.svg 'Ansible')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/terraform/terraform-original.svg 'Terraform')
-    "
-  - title: Continuous Integration & Continuous Delivery
-    description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg 'Git')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg 'GitLab')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuredevops/azuredevops-original.svg 'Azure DevOps')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/argocd/argocd-original.svg 'ArgoCD')
-      ![devicon](https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jfrog.svg 'JFrog Artifactory')
+      ![devicon](/assets/img/skills/git-original.svg 'Git')
+      ![devicon](/assets/img/skills/gitlab-original.svg 'GitLab')
+      ![devicon](/assets/img/skills/azuredevops-original.svg 'Azure DevOps')
+      ![devicon](/assets/img/skills/argocd-original.svg 'ArgoCD')
+      ![devicon](/assets/img/skills/jfrog.svg 'JFrog Artifactory')
     "
   - title: Monitoring & Observability
     description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/datadog/datadog-original.svg 'Datadog')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opentelemetry/opentelemetry-original.svg 'OpenTelemetry')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prometheus/prometheus-original.svg 'Prometheus')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/grafana/grafana-original.svg 'Grafana')
-      ![devicon](https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nagios.svg 'Nagios')
-      ![devicon](https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/checkmk.svg 'Checkmk')
+      ![devicon](/assets/img/skills/datadog-original.svg 'Datadog')
+      ![devicon](/assets/img/skills/opentelemetry-original.svg 'OpenTelemetry')
+      ![devicon](/assets/img/skills/prometheus-original.svg 'Prometheus')
+      ![devicon](/assets/img/skills/grafana-original.svg 'Grafana')
+      ![devicon](/assets/img/skills/nagios.svg 'Nagios')
+      ![devicon](/assets/img/skills/checkmk.svg 'Checkmk')
     "
-  - title: Web Servers, Proxies & Reverse Proxies
+  - title: Linux & Services
     description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apache/apache-original.svg 'Apache HTTP')
-      ![devicon](https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/haproxy.svg 'HAProxy')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nginx/nginx-original.svg 'NGINX')
-      ![devicon](/assets/img/squid.png 'Squid')
+      ![devicon](/assets/img/skills/linux.webp 'Linux')
+      ![devicon](/assets/img/skills/debian-original.svg 'Debian')
+      ![devicon](/assets/img/skills/redhat-original.svg 'Red Hat Enterprise Linux')
+      ![devicon](/assets/img/skills/apache-original.svg 'Apache HTTP')
+      ![devicon](/assets/img/skills/haproxy.svg 'HAProxy')
+      ![devicon](/assets/img/skills/nginx-original.svg 'NGINX')
+      ![devicon](/assets/img/skills/squid.webp 'Squid')
     "
-  - title: Infrastructure Services
+  - title: Collaboration
     description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vault/vault-original.svg 'HashiCorp Vault')
-      "
-  - title: Operating Systems
-    description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg 'Linux')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/debian/debian-original.svg 'Debian')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redhat/redhat-original.svg 'Red Hat Enterprise Linux')
-    "
-  - title: Scripting Languages
-    description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bash/bash-plain.svg 'Bash')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg 'Python')
-    "
-  - title: Agile & Collaboration Tools
-    description: "
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/confluence/confluence-original.svg 'Confluence')
-      ![devicon](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jira/jira-original.svg 'Jira')
+      ![devicon](/assets/img/skills/confluence-original.svg 'Confluence')
+      ![devicon](/assets/img/skills/jira-original.svg 'Jira')
       ![devicon](/assets/img/servicenow.svg 'ServiceNow')
-      "
+    "

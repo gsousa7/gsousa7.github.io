@@ -1,5 +1,6 @@
 title: Gonçalo Sousa
-description: "Gonçalo Sousa resume - DevOps Engineer"
+tagline: "DevOps Engineer"
+description: "DevOps Engineer working with Kubernetes, Azure and Linux. Experience, skills and certifications."
 url: "https://gsousa7.github.io"
 profile_img: /assets/img/profile.jpg
 icon_img: /assets/img/favicon.ico
@@ -22,6 +23,10 @@ exclude:
 - _posts/
 - resources/
 - vendor/
+- scripts/
+# Leftovers of scripts/rendercv_convert.py; only the final PDF is published.
+- rendercv_output/
+- Goncalo_Sousa_CV.yaml
 - CLAUDE.md
 
 plugins:

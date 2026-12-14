@@ -1,10 +1,13 @@
 subject: Projects
 listing-order: 6
-icon: "/assets/img/clipboard-list.svg"
-contents:
-- title: "Personal Homelab"
-  description:
-  - Designed and maintained a self-hosted environment using Proxmox to host tools and resources
-  - Deployed and managed services through virtual machines, containers and Kubernetes, including media management, learning resources, Pi-Hole for network-wide ad-blocking, NGINX for reverse proxy and web hosting, self-hosted GitLab for version control and CI/CD implementation, Prometheus and Grafana for monitoring and visualization, and a variety of other services
-  - Automated resource provisioning and configuration using Ansible and Terraform
-  - Continuously expanded and optimized the environment to integrate additional services for network management, security, media tools and development
+# Hidden until the homelab is running: uncomment the lines below to show it.
+# contents:
+# - title: "Personal Homelab"
+#   context: Self-hosted platform at home, managed as code.
+#   description:
+#   - Designed and deployed a Proxmox environment with Debian virtual machines behind an OPNsense firewall
+#   - Automated provisioning and configuration with Packer, Terraform and Ansible, covering hardening, storage and Docker
+#   - Built a GitLab CI/CD pipeline that validates the code, scans it for secrets and applies changes after manual approval
+#   - Set up metrics, logs and alerts with Prometheus, Grafana, Loki and Alertmanager
+#   - Deployed media, file, photo and notes services with Docker Compose, behind Caddy and Nginx Proxy Manager
+#   - Set up lab virtual machines to study, test and explore new tools

@@ -12,6 +12,9 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(REPO_ROOT, "_data")
 OUTPUT_DIR = "rendercv_output"
 FINAL_PDF = os.path.join(REPO_ROOT, "assets/files/Goncalo_Sousa_CV.pdf")
+# The site's own Inter, as static TTFs (SIL OFL 1.1, see scripts/fonts/OFL.txt):
+# Typst can't read the site's variable woff2.
+FONTS_DIR = os.path.join(REPO_ROOT, "scripts/fonts")
 
 # RenderCV/Typst's Font Awesome set has no Credly brand icon (unlike the
 # site's own Credly SVG). Tried "hexagon-check" (closest shape to Credly's
@@ -24,33 +27,9 @@ FINAL_PDF = os.path.join(REPO_ROOT, "assets/files/Goncalo_Sousa_CV.pdf")
 # this patches the generated Typst source directly before the final compile.
 CREDLY_PLACEHOLDER_ICON = "id-badge"
 
-MONTHS = {
-    "Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04", "May": "05", "Jun": "06",
-    "Jul": "07", "Aug": "08", "Sep": "09", "Oct": "10", "Nov": "11", "Dec": "12",
-}
-
-
 def load(name):
     with open(f"{DATA_DIR}/{name}.yml", encoding="utf-8") as f:
         return yaml.safe_load(f)
-
-
-def parse_month_year(s):
-    s = s.strip().rstrip(".")
-    m = re.match(r"([A-Za-z]{3})\.?\s+(\d{4})", s)
-    if not m:
-        return None
-    mon, year = m.groups()
-    return f"{year}-{MONTHS[mon[:3].title()]}"
-
-
-def parse_range(date_str):
-    parts = [p.strip() for p in date_str.split("—")]
-    start = parse_month_year(parts[0])
-    if len(parts) == 1:
-        return start, None
-    end = "present" if parts[1].strip().lower() == "present" else parse_month_year(parts[1])
-    return start, end
 
 
 def sanitize(text):
@@ -60,8 +39,8 @@ def sanitize(text):
 
 
 def extract_devicon_titles(description):
-    titles = re.findall(r"!\[devicon\]\([^)]*'([^']*)'\)", description)
-    titles += re.findall(r"title='([^']*)'", description)
+    # Markdown images and the AWS <img> tags, in the order they are written.
+    titles = [a or b for a, b in re.findall(r"!\[devicon\]\([^)]*'([^']*)'\)|title='([^']*)'", description)]
     seen = []
     for t in titles:
         if t not in seen:
@@ -77,15 +56,15 @@ projects_yml = load("Projects")
 languages_yml = load("Languages")
 intro_yml = load("Introduction")
 
+# Dates are passed through as written in _data, so the PDF matches the site.
 experience = []
 for item in experience_yml["contents"]:
-    start, end = parse_range(item["date"])
     company = f"[{item['title']}]({item['url']})" if item.get("url") else item["title"]
     experience.append({
         "company": company,
         "position": item["role"],
-        "start_date": start,
-        "end_date": end,
+        "date": item["date"],
+        "summary": item.get("context"),
         "highlights": [sanitize(d) for d in item["description"]],
     })
 
@@ -104,18 +83,17 @@ for item in certs_yml["contents"]:
 
 education = []
 for item in edu_yml["contents"]:
-    start, end = parse_range(item["date"])
     institution = f"[{item['title']}]({item['url']})" if item.get("url") else item["title"]
     education.append({
         "institution": institution,
         "area": item.get("role", ""),
-        "start_date": start,
-        "end_date": end,
+        "date": item["date"],
         "summary": item.get("description"),
     })
 
 projects = []
-for item in projects_yml["contents"]:
+# The section is hidden (commented out in _data) until there is something to show.
+for item in projects_yml.get("contents") or []:
     projects.append({
         "name": item["title"],
         "highlights": list(item["description"]),
@@ -133,17 +111,14 @@ cv = {
         "headline": "DevOps Engineer",
         "location": "Seixal, Portugal",
         "photo": os.path.join(REPO_ROOT, "assets/img/profile.jpg"),
-        "social_networks": [
-            {"network": "LinkedIn", "username": "gsousa7"},
-            {"network": "GitHub", "username": "gsousa7"},
-            {"network": "GitLab", "username": "gsousa7"},
-        ],
+        # Network names instead of the same "gsousa7" four times.
         "custom_connections": [
+            {"fontawesome_icon": "linkedin", "placeholder": "LinkedIn", "url": "https://www.linkedin.com/in/gsousa7"},
+            {"fontawesome_icon": "github", "placeholder": "GitHub", "url": "https://github.com/gsousa7"},
+            {"fontawesome_icon": "gitlab", "placeholder": "GitLab", "url": "https://gitlab.com/gsousa7"},
             # Icon here is a placeholder, swapped for the real Credly SVG
             # by patch_credly_icon() after rendercv's own render step.
-            # No "@" prefix — matches the plain "gsousa7" that social_networks
-            # (LinkedIn/GitHub/GitLab) shows automatically, above.
-            {"fontawesome_icon": CREDLY_PLACEHOLDER_ICON, "placeholder": "gsousa7", "url": "https://www.credly.com/users/gsousa7"},
+            {"fontawesome_icon": CREDLY_PLACEHOLDER_ICON, "placeholder": "Credly", "url": "https://www.credly.com/users/gsousa7"},
         ],
         "sections": {
             "Introduction": [intro_text],
@@ -151,13 +126,18 @@ cv = {
             "Experience": experience,
             "Certifications": certifications,
             "Education": education,
-            "Projects": projects,
+            **({"Projects": projects} if projects else {}),
             "Languages": languages,
         },
     },
     "design": {
         "theme": "classic",
         "page": {
+            "size": "a4",
+            "top_margin": "1.2cm",
+            "bottom_margin": "1.3cm",
+            "left_margin": "1.5cm",
+            "right_margin": "1.5cm",
             # "Last updated in ..." note at the top of page 1 — noise on a
             # CV meant to be printed/downloaded, not tracked over time.
             "show_top_note": False,
@@ -171,72 +151,61 @@ cv = {
             "show_external_link_icon": True,
         },
         "colors": {
-            # Mirrors the site's own two-tone hierarchy (gold for name/
-            # badges, green for job title/links), but darker than the
-            # site's own --theme3-dark (#A8955A) — that gold reads fine as
-            # an icon/border accent on screen, but as small text on a white
-            # PDF page it fails contrast (~3:1). This shade keeps the same
-            # gold family while clearing WCAG AA (~4.5:1) on white.
-            "name": "rgb(140, 115, 50)",
+            # Same as the site: dark text for the name, green for the job
+            # title, section titles and links.
+            "name": "rgb(32, 36, 36)",
             "headline": "rgb(61, 114, 93)",
-            # Gold on connections, and again on section_titles (repeated at
-            # every one of the 7 sections down the page), made gold feel
-            # like it was everywhere rather than a deliberate accent.
-            # Neutral dark (site's own --font-dark) for connections; green
-            # for section_titles, matching the headline/links green already
-            # in use — gold now appears exactly once, on the name.
             "connections": "rgb(32, 36, 36)",
             "section_titles": "rgb(61, 114, 93)",
             "links": "rgb(61, 114, 93)",
         },
         "typography": {
+            # Left-aligned: justified text makes Typst split words at line ends.
+            "alignment": "left",
+            "line_spacing": "0.7em",
+            "font_family": {
+                "body": "Inter",
+                "name": "Inter",
+                "headline": "Inter",
+                "connections": "Inter",
+                "section_titles": "Inter",
+            },
             "font_size": {
-                # Name/headline default to 30pt/10pt (same size as body
-                # text) — too big and too flat a hierarchy respectively.
-                # Body itself (10pt default) reads a little small in print.
-                "body": "11pt",
-                "name": "22pt",
-                "headline": "13pt",
+                "body": "10pt",
+                "name": "21pt",
+                "headline": "12pt",
+                "connections": "9pt",
             },
             "bold": {
                 "headline": True,
             },
         },
+        "header": {
+            "photo_width": "2.7cm",
+            "space_below_name": "0.45cm",
+            "space_below_headline": "0.5cm",
+            "space_below_connections": "0.4cm",
+        },
         "sections": {
-            # Duration ("6 months") pushed the date range onto its own
-            # second line — the range alone already fits on one line.
+            # The date range is enough; a duration would need a second line.
             "show_time_spans_in": [],
-            # Shaved down from the 1.2em default to reclaim just enough
-            # vertical space to keep all 3 Certifications entries together
-            # on one page — the 3rd was landing alone at the top of the
-            # next page otherwise. (sections.allow_page_break: false looked
-            # like the "proper" fix but it's a single global switch — it
-            # also forced Experience, which spans 2 pages on its own, to
-            # try to fit on one page and broke the layout entirely.)
-            "space_between_regular_entries": "1em",
+            "space_between_regular_entries": "1.2em",
+            "space_between_text_based_entries": "0.5em",
         },
         "section_titles": {
-            # "Category" here meant the 7 page sections (Introduction,
-            # Skills, Experience, ...), not the rows inside Skills — default
-            # 0.5cm above each section title read as too tight between,
-            # say, the end of Skills and the "Experience" heading.
-            "space_above": "1cm",
+            "space_above": "0.6cm",
+            "space_below": "0.28cm",
         },
+        # Sizes above and here are tuned to fill exactly two A4 pages: check the
+        # page count after adding text (e.g. when Projects comes back).
         "entries": {
-            # Default 4.15cm reserves far more width than the date ranges
-            # need, leaving a visible dead gap on the header line. Too
-            # narrow and a range wraps to its own line, and the column's
-            # justified alignment stretches it into ugly gapped text — this
-            # needs to scale with typography.font_size.body (currently
-            # 11pt): fits the longest range ("June 2016 – Sept 2017") on
-            # one line with room spare. Re-check if body size changes again.
             "date_and_location_width": "4.1cm",
-            # short_second_row (default true) squeezes the highlight
-            # bullets into the same narrow column as the header line, even
-            # though only the header actually needs to share the row with
-            # the date — leaves a big dead margin on every bullet line.
             # False lets bullets use the full page width below the header.
             "short_second_row": False,
+            # A long job may continue on the next page instead of leaving a gap.
+            "allow_page_break": True,
+            "summary": {"space_above": "0.08cm"},
+            "highlights": {"space_above": "0.08cm", "space_between_items": "0.12cm"},
         },
         "templates": {
             "education_entry": {
@@ -258,8 +227,8 @@ def patch_credly_icon(typ_path):
     credly_svg = os.path.join(os.path.dirname(typ_path), "credly.svg")
     shutil.copy(os.path.join(REPO_ROOT, "assets/img/credly.svg"), credly_svg)
 
-    old = f'#connection-with-icon("{CREDLY_PLACEHOLDER_ICON}")[gsousa7]'
-    new = '#box[#image("credly.svg", height: 0.9em)] #h(0.05cm) #box[gsousa7]'
+    old = f'#connection-with-icon("{CREDLY_PLACEHOLDER_ICON}")[Credly]'
+    new = '#box[#image("credly.svg", height: 0.9em)] #h(0.05cm) #box[Credly]'
     text = open(typ_path, encoding="utf-8").read()
     if old not in text:
         raise RuntimeError(
@@ -290,7 +259,7 @@ print(f"patched Credly icon in {typ_path}")
 # no error raised. rendercv's own `render` command sets these explicitly
 # (rendercv/renderer/pdf_png.py:get_typst_compiler); replicated here since
 # recompiling after the Credly patch bypasses that step.
-compiler = typst.Compiler(root=OUTPUT_DIR, font_paths=rendercv_fonts.paths_to_font_folders)
+compiler = typst.Compiler(root=OUTPUT_DIR, font_paths=[*rendercv_fonts.paths_to_font_folders, FONTS_DIR])
 # assets/files/ holds nothing else git-tracked (the PDF itself is
 # gitignored — see .gitignore), so git never creates the directory on a
 # fresh checkout; a clean CI clone would otherwise fail here with

@@ -1,6 +1,15 @@
 document.addEventListener('DOMContentLoaded', function(){
     const themeToggle = document.getElementById('theme-toggle');
 
+    // The browser's own bar follows the system theme; once the visitor picks
+    // a theme here, it has to follow that choice instead.
+    function syncBrowserBar(){
+        if (!document.documentElement.hasAttribute('data-theme')) return;
+        const color = getComputedStyle(document.documentElement).getPropertyValue('--color-background').trim();
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = color; });
+    }
+    syncBrowserBar();
+
     themeToggle.addEventListener('click', function(){
         var current = document.documentElement.getAttribute('data-theme');
 
@@ -12,6 +21,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
         document.documentElement.setAttribute('data-theme', next);
         localStorage.setItem('theme', next);
+        syncBrowserBar();
 
         // Swap only the file name so the site's baseurl prefix (set by
         // Jekyll in the <head> script) is kept.
@@ -21,17 +31,54 @@ document.addEventListener('DOMContentLoaded', function(){
         }
     });
 
+    // Skill logos: show each tool's name (the image title) under its logo.
+    // AWS has one logo per theme, so both go into the same entry.
     document.querySelectorAll('img[alt="devicon"][title]').forEach((icon) => {
-        const wrap = document.createElement('span');
-        wrap.className = 'devicon-tip';
-        wrap.dataset.tip = icon.title;
+        const name = icon.title;
+        const previous = icon.previousElementSibling;
         icon.removeAttribute('title');
-        icon.replaceWith(wrap);
-        wrap.append(icon);
+        icon.setAttribute('aria-hidden', 'true');
+
+        if (previous && previous.dataset.skill === name) {
+            previous.prepend(icon);
+            return;
+        }
+
+        const skill = document.createElement('span');
+        skill.className = 'skill';
+        skill.dataset.skill = name;
+        const label = document.createElement('span');
+        label.className = 'skill-name';
+        label.textContent = name;
+        icon.replaceWith(skill);
+        skill.append(icon, label);
     });
+
+    // The menu bar shows the photo and name once the profile is out of sight.
+    const barProfile = document.getElementById('bar-profile');
+    new IntersectionObserver(([profile]) => {
+        barProfile.classList.toggle('visible', !profile.isIntersecting);
+    }, { rootMargin: '-56px 0px 0px' }).observe(document.querySelector('.name-zone'));
 
     const tocbox = document.querySelector('.toc-box');
     var headers = document.querySelectorAll('.subject-name');
+
+    // Section picked in the menu: stays highlighted until the visitor moves
+    // on. The last sections are short and may not reach the top of a tall
+    // window, so the scroll position alone would highlight the wrong one.
+    var pickedHead = null;
+    var pickedAt = 0;
+    var lastScrollAt = 0;
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach((type) => {
+        window.addEventListener(type, () => { pickedHead = null; }, { passive: true });
+    });
+    // Dragging the scrollbar sends none of those: a scroll that starts after
+    // the click's own smooth scroll has stopped also counts as moving on.
+    window.addEventListener('scroll', () => {
+        const now = performance.now();
+        if (now - pickedAt > 500 && now - lastScrollAt > 200) pickedHead = null;
+        lastScrollAt = now;
+    }, { passive: true });
 
     // Real in-page anchors, so the TOC works with the keyboard and
     // Ctrl/middle-click; smooth scrolling comes from CSS (and is skipped
@@ -46,6 +93,11 @@ document.addEventListener('DOMContentLoaded', function(){
         itemLink.classList.add("content-link");
         itemLink.href = "#" + sectionId;
         itemLink.textContent = h.textContent.trim();
+        itemLink.addEventListener('click', () => {
+            pickedHead = h;
+            pickedAt = performance.now();
+            scheduleScrollState();
+        });
 
         tocItem.append(itemLink);
         tocbox.append(tocItem);
@@ -56,8 +108,11 @@ document.addEventListener('DOMContentLoaded', function(){
         var wh = window.innerHeight;
         var maxScroll = document.documentElement.scrollHeight - wh;
 
+        document.getElementById('topbar').classList.toggle('scrolled', scrollPos > 0);
+
         Array.from(tocbox.querySelectorAll('li')).forEach(function(tocItem){
             tocItem.classList.remove('active');
+            tocItem.firstElementChild.removeAttribute('aria-current');
         });
 
         Array.from(headers).forEach(function(h){
@@ -65,14 +120,18 @@ document.addEventListener('DOMContentLoaded', function(){
         });
 
         var currHead;
+        // A section becomes current once its title is this close to the top.
+        // Half the window is too low: the short Introduction would already
+        // give way to the next section.
+        var activeLine = Math.min(wh / 2, 240);
 
         Array.from(headers).forEach(function(h){
-            let headPos = h.getBoundingClientRect().top + window.scrollY - wh/2;
+            let headPos = h.getBoundingClientRect().top + window.scrollY - activeLine;
 
             if (scrollPos > headPos) currHead = h;
         });
 
-        // The midpoint check above can leave the very first or very last
+        // The check above can leave the very first or very last
         // section unreachable (a short section's own threshold can fall
         // before the page even loads, or past the page's actual max
         // scroll) — pin them explicitly at the scroll extremes instead.
@@ -82,12 +141,16 @@ document.addEventListener('DOMContentLoaded', function(){
             currHead = headers[headers.length - 1];
         }
 
+        if (pickedHead) currHead = pickedHead;
+
         if (currHead != undefined){
             let tocLink = document.getElementById("toc-id-" + currHead.parentElement.id);
             tocLink.classList.add('active');
-            // Mirrors the nav highlight onto the section's own badge, so
-            // both agree on which section is "current" instead of only
-            // the sidebar knowing.
+            tocLink.firstElementChild.setAttribute('aria-current', 'true');
+            // Narrow screens: the menu scrolls sideways, keep the active item visible.
+            const bar = document.getElementById('topbar');
+            if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = tocLink.offsetLeft - 16;
+            // Mirrors the menu's highlight onto the section's own dot.
             currHead.classList.add('active');
         }
     }
